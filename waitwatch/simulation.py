@@ -79,7 +79,12 @@ def run_simulation(
     interval = interval_weeks or settings["checkins"]["interval_weeks"]
     p_usual = sim["usual_care_weekly_detection_prob"] if usual_care_prob is None else usual_care_prob
     rng = np.random.default_rng(sim["seed"] if seed is None else seed)
-    assert rules.extra_max_per_window == 1, "simulation models the default cap of 1 extra report per window"
+    if rules.extra_max_per_window != 1:
+        # A ValueError rather than an assert, which `python -O` would skip.
+        raise ValueError(
+            "The simulation only models a cap of 1 extra report per window "
+            f"(flagging.extra_reports.max_per_window is {rules.extra_max_per_window})."
+        )
 
     # --- population and true trajectories ---
     quintile = draw_categories(rng, s["quintile_distribution"], n).astype(int)

@@ -3,6 +3,7 @@
 import copy
 
 import pandas as pd
+import pytest
 
 from waitwatch.config import load_settings
 from waitwatch.simulation import run_simulation, sensitivity, summarise
@@ -46,3 +47,10 @@ def test_simulation_uses_the_related_pairs_from_the_settings_it_is_given():
     s["flagging"]["implausible_jump"] = 10_000
     r = run_simulation(s, n_patients=1000, seed=6)
     assert r["human_reviews"].sum() == 0
+
+
+def test_simulation_refuses_an_extra_report_cap_it_does_not_model():
+    s = copy.deepcopy(load_settings())
+    s["flagging"]["extra_reports"]["max_per_window"] = 2
+    with pytest.raises(ValueError, match="1 extra report"):
+        run_simulation(s, n_patients=10)
