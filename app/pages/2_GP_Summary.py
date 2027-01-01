@@ -26,6 +26,7 @@ drop, absolute = s["flagging"]["drop_threshold"], s["flagging"]["absolute_thresh
 
 if reviews.empty:
     st.write("No flagged patients.")
+    common.page_footer()  # the footer's clinical-safety notes show even on an empty page
     st.stop()
 
 # --- choose a patient ------------------------------------------------------
@@ -39,6 +40,7 @@ if trust_filter != "All":
 shown = shown.sort_values(["live", "created"], ascending=[False, False])
 if shown.empty:
     st.write("No review items match these filters.")
+    common.page_footer()
     st.stop()
 
 

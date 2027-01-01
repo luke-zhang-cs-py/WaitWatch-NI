@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from waitwatch import flagging as fl
 from waitwatch import simulation
 from waitwatch.config import load_settings
 
@@ -39,6 +40,24 @@ def test_start_page_is_health_check_reports():
     at = AppTest.from_file(str(APP / "Home.py"), default_timeout=120).run()
     assert not at.exception, [e.value for e in at.exception]
     assert at.title[0].value == "Health check reports"
+
+
+def has_footer(at: AppTest) -> bool:
+    return any('class="gov-footer"' in h.value for h in at.html)
+
+
+def test_gp_page_keeps_its_footer_when_no_review_items_match():
+    # The footer carries the clinical-safety notes and crisis numbers, so it must show even
+    # when the filters leave nothing to list. Mark every flag "pending", then ask for "confirmed".
+    flagged = common.base_data()["reviews"]["patient_id"]
+    at = AppTest.from_file(str(APP / "pages" / "2_GP_Summary.py"), default_timeout=120)
+    at.session_state["review_status"] = {pid: fl.REVIEW_PENDING for pid in flagged}
+    at.run()
+    assert not at.exception and has_footer(at)
+    at.selectbox[0].set_value(fl.REVIEW_CONFIRMED).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any(m.value == "No review items match these filters." for m in at.markdown)
+    assert has_footer(at)
 
 
 def test_simulation_headline_never_shows_nan(monkeypatch):
