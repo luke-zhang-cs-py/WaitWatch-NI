@@ -41,11 +41,6 @@ OUTCOME_COLORS = {
     fl.NO_ACTION: "#1d70b8",
     "baseline": "#0b0c0c",
 }
-STATUS_COLORS = {
-    fl.REVIEW_PENDING: "#a8a8a8",
-    fl.REVIEW_CONFIRMED: "#ca3535",
-    fl.REVIEW_NOT_CONFIRMED: "#1d70b8",
-}
 
 
 def settings() -> dict:
