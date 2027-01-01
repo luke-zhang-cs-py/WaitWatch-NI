@@ -102,26 +102,33 @@ def simulate_true_scores(
     return scores, onset
 
 
-def related_pair_index() -> list[tuple[int, int]]:
-    """Column positions of the related item pairs from settings."""
-    pairs = load_settings()["questionnaire"]["related_pairs"]
-    return [(q.ITEM_KEYS.index(a), q.ITEM_KEYS.index(b)) for a, b in pairs]
+def related_pair_index(related_pairs) -> list[tuple[int, int]]:
+    """Column positions of related item pairs, e.g. [["rest", "sleep"]] -> [(0, 1)].
+
+    Pass the pairs from the settings in use (settings["questionnaire"]["related_pairs"]
+    or FlagRules.related_pairs), so a run with its own settings checks its own pairs.
+    """
+    return [(q.ITEM_KEYS.index(a), q.ITEM_KEYS.index(b)) for a, b in related_pairs]
 
 
 def draw_item_responses(
-    rng: np.random.Generator, target_scores: np.ndarray, careless: np.ndarray, noise_sd: float
+    rng: np.random.Generator,
+    target_scores: np.ndarray,
+    careless: np.ndarray,
+    noise_sd: float,
+    pair_index: list[tuple[int, int]],
 ) -> np.ndarray:
     """Turn target total scores into 12 item answers (0–4) per response.
 
     Honest responses spread the (noisy) score evenly across items, with
-    related pairs sharing their noise so they agree. Careless responses are
-    random answers. Returns an (n, 12) integer array; its row sums are the
-    reported scores.
+    related pairs (pair_index, from related_pair_index) sharing their noise so
+    they agree. Careless responses are random answers. Returns an (n, 12)
+    integer array; its row sums are the reported scores.
     """
     n, k = len(target_scores), len(q.ITEMS)
     noisy = target_scores + rng.normal(0.0, noise_sd, n)
     per_item = (noisy / k)[:, None] + rng.normal(0.0, 0.3, (n, k))
-    for a, b in related_pair_index():
+    for a, b in pair_index:
         shared = rng.normal(0.0, 0.35, n)
         per_item[:, a] += shared
         per_item[:, b] += shared
@@ -182,7 +189,8 @@ def generate_dataset(settings: dict | None = None, seed: int | None = None, n: i
     week = np.array([r[1] for r in rows])
     answered = np.array([r[3] for r in rows])
     careless = (rng.random(len(rows)) < s["careless_response_prob"]) & (week > 0)
-    items = draw_item_responses(rng, true_scores[idx, week], careless, s["measurement_noise_sd"])
+    pair_index = related_pair_index(settings["questionnaire"]["related_pairs"])
+    items = draw_item_responses(rng, true_scores[idx, week], careless, s["measurement_noise_sd"], pair_index)
 
     ids = np.array([f"P{i + 1:05d}" for i in range(n)])
     date_added = [as_of - timedelta(weeks=int(w)) for w in weeks_waited]

@@ -1,7 +1,10 @@
 """Smoke tests for waitwatch/simulation.py (small runs, so they are fast)."""
 
+import copy
+
 import pandas as pd
 
+from waitwatch.config import load_settings
 from waitwatch.simulation import run_simulation, sensitivity, summarise
 
 
@@ -32,3 +35,14 @@ def test_more_responses_means_more_checkins_answered():
 def test_sensitivity_grid_shape():
     g = sensitivity(deterioration_multipliers=[0.5, 1.0], response_multipliers=[1.0], n_patients=300)
     assert len(g) == 2
+
+
+def test_simulation_uses_the_related_pairs_from_the_settings_it_is_given():
+    # With no related pairs the consistency check has nothing to compare, and the jump
+    # rule is switched off, so no response can be sent to human review. The simulation
+    # used to read the pairs from config/settings.yaml instead of from these settings.
+    s = copy.deepcopy(load_settings())
+    s["questionnaire"]["related_pairs"] = []
+    s["flagging"]["implausible_jump"] = 10_000
+    r = run_simulation(s, n_patients=1000, seed=6)
+    assert r["human_reviews"].sum() == 0

@@ -103,9 +103,9 @@ def run_simulation(
     usual_care_week[(usual_care_week > weeks) | (usual_care_week >= treated_week)] = np.nan
 
     # --- check-ins (the "ON" world) ---
-    pair_idx = related_pair_index()
+    pair_idx = related_pair_index(rules.related_pairs)
     noise = s["measurement_noise_sd"]
-    baseline_obs = draw_item_responses(rng, true_baseline, np.zeros(n, bool), noise).sum(axis=1).astype(float)
+    baseline_obs = draw_item_responses(rng, true_baseline, np.zeros(n, bool), noise, pair_idx).sum(axis=1).astype(float)
     last_score = baseline_obs.copy()
     last_extra_week = np.full(n, -np.inf)
     flag_week = np.full(n, np.nan)
@@ -135,7 +135,7 @@ def run_simulation(
 
         who = np.flatnonzero(reporting)
         careless = rng.random(len(who)) < s["careless_response_prob"]
-        items = draw_item_responses(rng, true[who, t], careless, noise)
+        items = draw_item_responses(rng, true[who, t], careless, noise, pair_idx)
         score = items.sum(axis=1).astype(float)
 
         low_consistency = (
