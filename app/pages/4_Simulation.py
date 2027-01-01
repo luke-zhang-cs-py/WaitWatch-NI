@@ -46,14 +46,21 @@ summary = summarise(results)
 overall = summary.iloc[-1]
 by_q = summary.iloc[:-1]
 
+
+def whole(value, fmt: str = "{:.0f}") -> str:
+    """A headline number, or "—" when there was nothing to measure (NaN, e.g. nobody was noticed)."""
+    return "—" if pd.isna(value) else fmt.format(value)
+
+
 # --- headline --------------------------------------------------------------
+on_minus_off = overall["median_weeks_to_detect_on"] - overall["median_weeks_to_detect_off"]
 k = st.columns(3) + st.columns(3)  # two rows, so labels never break mid-word
 k[0].metric("Truly deteriorated", f"{int(overall['truly_deteriorated']):,}",
             help="True score fell by at least the drop threshold while waiting.")
-k[1].metric("Flagged by check-ins", f"{overall['pct_flagged']:.0f}%")
-k[2].metric("Median weeks to notice: OFF", f"{overall['median_weeks_to_detect_off']:.0f}")
-k[3].metric("Median weeks to notice: ON", f"{overall['median_weeks_to_detect_on']:.0f}",
-            delta=f"{overall['median_weeks_to_detect_on'] - overall['median_weeks_to_detect_off']:+.0f} weeks",
+k[1].metric("Flagged by check-ins", whole(overall["pct_flagged"], "{:.0f}%"))
+k[2].metric("Median weeks to notice: OFF", whole(overall["median_weeks_to_detect_off"]))
+k[3].metric("Median weeks to notice: ON", whole(overall["median_weeks_to_detect_on"]),
+            delta=None if pd.isna(on_minus_off) else f"{on_minus_off:+.0f} weeks",
             delta_color="inverse")
 k[4].metric("Flags with no true deterioration", f"{int(overall['flags_without_true_deterioration']):,}",
             help="Extra GP review workload: noise, or patients already below the absolute threshold at baseline.")
