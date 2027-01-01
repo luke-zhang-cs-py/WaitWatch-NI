@@ -6,6 +6,7 @@ load_settings() instead of hard-coding values.
 
 from __future__ import annotations
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -30,3 +31,12 @@ def load_settings(path: str | Path | None = None) -> dict[str, Any]:
     before changing values for an experiment.
     """
     return _load(str(path or DEFAULT_SETTINGS_PATH))
+
+
+def as_of_date(settings: dict[str, Any]) -> date:
+    """'Today' in the synthetic world: settings["synthetic"]["as_of_date"] as a date.
+
+    Nothing reads the computer's clock, so the app and the tests give the
+    same dates on any machine, in any time zone.
+    """
+    return date.fromisoformat(str(settings["synthetic"]["as_of_date"]))

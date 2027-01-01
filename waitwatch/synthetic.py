@@ -28,7 +28,7 @@ Run `python -m waitwatch.synthetic` to write CSVs to data/.
 from __future__ import annotations
 
 import argparse
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +37,7 @@ import pandas as pd
 
 from waitwatch import flagging as fl
 from waitwatch import questionnaire as q
-from waitwatch.config import REPO_ROOT, load_settings
+from waitwatch.config import REPO_ROOT, as_of_date, load_settings
 
 TRUSTS = ("Belfast", "Northern", "South Eastern", "Southern", "Western")
 CHANNELS = ("web", "sms", "phone", "pharmacy")
@@ -158,7 +158,7 @@ def generate_dataset(settings: dict | None = None, seed: int | None = None, n: i
     seed = s["seed"] if seed is None else seed
     n = s["n_patients"] if n is None else n
     rng = np.random.default_rng(seed)
-    as_of = date.fromisoformat(str(s["as_of_date"]))
+    as_of = as_of_date(settings)
     interval = settings["checkins"]["interval_weeks"]
     max_weeks = s["max_weeks_waiting"]
 
