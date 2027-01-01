@@ -26,11 +26,12 @@ drop, absolute = s["flagging"]["drop_threshold"], s["flagging"]["absolute_thresh
 
 if reviews.empty:
     st.write("No flagged patients.")
+    common.page_footer()  # the footer's clinical-safety notes show even on an empty page
     st.stop()
 
 # --- choose a patient ------------------------------------------------------
 f1, f2, f3 = st.columns([1, 1, 2])
-status_filter = f1.selectbox("Review status", ["pending", "confirmed", "not confirmed", "all"])
+status_filter = f1.selectbox("Review status", [*fl.REVIEW_STATUSES, "all"])
 trust_filter = f2.selectbox("Trust", ["All"] + sorted(patients["trust"].unique()))
 shown = reviews if status_filter == "all" else reviews[reviews["status"] == status_filter]
 if trust_filter != "All":
@@ -39,6 +40,7 @@ if trust_filter != "All":
 shown = shown.sort_values(["live", "created"], ascending=[False, False])
 if shown.empty:
     st.write("No review items match these filters.")
+    common.page_footer()
     st.stop()
 
 
@@ -66,9 +68,9 @@ st.caption(
 m = st.columns(3) + st.columns(3)  # two rows of three, so every box has room
 m[0].metric("Age", int(p["age"]))
 m[1].metric("Weeks waited", weeks_waited)
-m[2].metric("Baseline score", f"{p['baseline_score']}/48")
+m[2].metric("Baseline score", f"{p['baseline_score']}/{q.MAX_SCORE}")
 latest_score = int(latest["score"]) if latest is not None else None
-m[3].metric("Latest score", f"{latest_score}/48" if latest_score is not None else "—")
+m[3].metric("Latest score", f"{latest_score}/{q.MAX_SCORE}" if latest_score is not None else "—")
 change = latest_score - int(p["baseline_score"]) if latest_score is not None else None
 m[4].metric("Change from baseline", f"{change:+d}" if change is not None else "—", delta_color="off")
 m[5].metric("Review status", review["status"])
@@ -82,7 +84,7 @@ n_missed = int((hist["scheduled"] & ~hist["answered"]).sum())
 n_extra = int((~hist["scheduled"]).sum())
 summary = (
     f"This patient joined the {p['specialty']} waiting list {weeks_waited} weeks ago with a function score of "
-    f"{p['baseline_score']} out of 48 (higher is better). "
+    f"{p['baseline_score']} out of {q.MAX_SCORE} (higher is better). "
     + (f"Their latest score is {latest_score}, a change of {change:+d} points. " if latest_score is not None else "")
     + f"They were offered {n_offered} scheduled check-ins and missed {n_missed}"
     + (f", and sent {n_extra} extra report(s)" if n_extra else "")
@@ -130,13 +132,13 @@ with left:
                   annotation_text=f"Absolute threshold ({absolute})", annotation_position="bottom left")
     for d in dec[dec["outcome"] == fl.MISSING]["date"]:
         fig.add_vline(x=d, line_color="#e2e8f0", line_width=1)
-    fig.update_yaxes(range=[0, 48], title="Function score (0–48, higher = better)")
+    fig.update_yaxes(range=[q.MIN_SCORE, q.MAX_SCORE], title=f"Function score ({q.MIN_SCORE}–{q.MAX_SCORE}, higher = better)")
     fig.update_xaxes(title=None)
     st.plotly_chart(common.label_chart(fig, "Score trend"), width="stretch")
     st.caption("Faint vertical lines are missed check-ins.")
 
 with right:
-    st.markdown("**Item answers: baseline vs latest** (4 = no difficulty)")
+    st.markdown(f"**Item answers: baseline vs latest** ({q.ITEM_MAX} = no difficulty)")
     if latest is not None:
         base_row = data["baselines"].set_index("patient_id").loc[pid]
         table = pd.DataFrame(

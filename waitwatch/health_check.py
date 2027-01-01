@@ -31,7 +31,7 @@ from typing import Any
 
 import yaml
 
-from waitwatch.config import REPO_ROOT, load_settings
+from waitwatch.config import REPO_ROOT, as_of_date, load_settings
 
 CONDITIONS_PATH = REPO_ROOT / "config" / "conditions.yaml"
 
@@ -449,7 +449,7 @@ def synthetic_submissions(settings: dict | None = None) -> list[Submission]:
     """
     s_all = settings or load_settings()
     cfg = s_all["health_check"]["synthetic"]
-    as_of = date.fromisoformat(str(s_all["synthetic"]["as_of_date"]))
+    as_of = as_of_date(s_all)
     rng = random.Random(cfg["seed"])
     cat = catalog()
     sym_order = list(cat["symptoms"])

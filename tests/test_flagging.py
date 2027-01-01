@@ -314,3 +314,32 @@ def test_questionnaire_rejects_incomplete_or_out_of_range():
 def test_every_item_has_both_languages():
     for item in q.ITEMS:
         assert set(item.text) == set(q.LANGUAGES)
+
+
+def test_answer_scale_in_settings_matches_the_questionnaire():
+    # The code scores with q.ITEM_MIN / q.ITEM_MAX; settings.yaml documents the same scale.
+    # Swapping the questionnaire means changing both (see the top of questionnaire.py).
+    qs = SETTINGS["questionnaire"]
+    assert (qs["item_min"], qs["item_max"]) == (q.ITEM_MIN, q.ITEM_MAX)
+    assert [value for value, _ in q.RESPONSE_OPTIONS] == list(range(q.ITEM_MAX, q.ITEM_MIN - 1, -1))
+
+
+def test_item_text_and_response_labels():
+    assert q.item_text("stairs") == "go up or down stairs"
+    assert q.item_text("stairs", "pl").startswith("wchodzenie")
+    assert q.response_label(q.ITEM_MAX) == "Not at all"
+    with pytest.raises(KeyError):
+        q.item_text("not_an_item")
+    with pytest.raises(ValueError):
+        q.response_label(q.ITEM_MAX + 1)
+
+
+@pytest.mark.parametrize("bad", [True, 2.0, "3"])
+def test_questionnaire_rejects_answers_that_are_not_whole_numbers(bad):
+    with pytest.raises(ValueError, match="whole number"):
+        q.score({**consistent_items(), "rest": bad})
+
+
+def test_questionnaire_rejects_unknown_items():
+    with pytest.raises(ValueError, match="Unknown items"):
+        q.score({**consistent_items(), "dancing": 3})

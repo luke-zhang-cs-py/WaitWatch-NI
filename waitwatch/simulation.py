@@ -79,7 +79,12 @@ def run_simulation(
     interval = interval_weeks or settings["checkins"]["interval_weeks"]
     p_usual = sim["usual_care_weekly_detection_prob"] if usual_care_prob is None else usual_care_prob
     rng = np.random.default_rng(sim["seed"] if seed is None else seed)
-    assert rules.extra_max_per_window == 1, "simulation models the default cap of 1 extra report per window"
+    if rules.extra_max_per_window != 1:
+        # A ValueError rather than an assert, which `python -O` would skip.
+        raise ValueError(
+            "The simulation only models a cap of 1 extra report per window "
+            f"(flagging.extra_reports.max_per_window is {rules.extra_max_per_window})."
+        )
 
     # --- population and true trajectories ---
     quintile = draw_categories(rng, s["quintile_distribution"], n).astype(int)
@@ -103,9 +108,9 @@ def run_simulation(
     usual_care_week[(usual_care_week > weeks) | (usual_care_week >= treated_week)] = np.nan
 
     # --- check-ins (the "ON" world) ---
-    pair_idx = related_pair_index()
+    pair_idx = related_pair_index(rules.related_pairs)
     noise = s["measurement_noise_sd"]
-    baseline_obs = draw_item_responses(rng, true_baseline, np.zeros(n, bool), noise).sum(axis=1).astype(float)
+    baseline_obs = draw_item_responses(rng, true_baseline, np.zeros(n, bool), noise, pair_idx).sum(axis=1).astype(float)
     last_score = baseline_obs.copy()
     last_extra_week = np.full(n, -np.inf)
     flag_week = np.full(n, np.nan)
@@ -135,7 +140,7 @@ def run_simulation(
 
         who = np.flatnonzero(reporting)
         careless = rng.random(len(who)) < s["careless_response_prob"]
-        items = draw_item_responses(rng, true[who, t], careless, noise)
+        items = draw_item_responses(rng, true[who, t], careless, noise, pair_idx)
         score = items.sum(axis=1).astype(float)
 
         low_consistency = (

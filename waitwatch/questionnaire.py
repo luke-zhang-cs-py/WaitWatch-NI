@@ -14,7 +14,8 @@ How to swap in a different questionnaire later
 2. Update `questionnaire.related_pairs`, `item_min` and `item_max` in
    config/settings.yaml, and re-check the flagging thresholds there.
 3. Run `pytest`. tests/test_flagging.py checks that every related pair
-   refers to a real item key.
+   refers to a real item key, and that item_min / item_max in the
+   settings match ITEM_MIN / ITEM_MAX below.
 Nothing else in the code refers to individual items by name.
 
 The Polish (PL) text is a first draft and must be checked by a native
@@ -81,6 +82,7 @@ RESPONSE_OPTIONS: tuple[tuple[int, dict[str, str]], ...] = (
 
 ITEM_MIN = 0
 ITEM_MAX = 4
+MIN_SCORE = ITEM_MIN * len(ITEMS)  # 0
 MAX_SCORE = ITEM_MAX * len(ITEMS)  # 48
 
 

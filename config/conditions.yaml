@@ -16,8 +16,10 @@
 #   weight     how much it adds to the "symptoms" part of the severity score
 #   red_flag   true = needs urgent care. Picking one shows an urgent warning
 #              and raises the score to at least health_check.red_flag_floor.
-#   keywords   words that count as this symptom if typed in the free-text
-#              boxes ("other symptoms" and "notes")
+#   keywords   words that count as this symptom if typed in any free-text
+#              box ("other symptoms", "effect on work and daily life",
+#              "notes" and "other prior conditions"; see _free_text() in
+#              waitwatch/health_check.py)
 symptoms:
   fever:               {label: "Fever or chills", area: "Whole body", weight: 3, keywords: [fever, temperature, chills, shivering]}
   fatigue:             {label: "Tiredness or low energy", area: "Whole body", weight: 2, keywords: [tired, fatigue, exhausted, no energy]}

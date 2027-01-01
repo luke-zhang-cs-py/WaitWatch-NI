@@ -27,7 +27,7 @@ import govstyle  # noqa: E402
 
 from waitwatch import flagging as fl  # noqa: E402
 from waitwatch import health_check as hc  # noqa: E402
-from waitwatch.config import load_settings  # noqa: E402
+from waitwatch.config import as_of_date, load_settings  # noqa: E402
 from waitwatch.synthetic import generate_dataset, run_flagging  # noqa: E402
 
 SYNTHETIC_LABEL = "Synthetic data — illustrative only"
@@ -40,11 +40,6 @@ OUTCOME_COLORS = {
     fl.HUMAN_REVIEW: "#f47738",
     fl.NO_ACTION: "#1d70b8",
     "baseline": "#0b0c0c",
-}
-STATUS_COLORS = {
-    fl.REVIEW_PENDING: "#a8a8a8",
-    fl.REVIEW_CONFIRMED: "#ca3535",
-    fl.REVIEW_NOT_CONFIRMED: "#1d70b8",
 }
 
 
@@ -275,4 +270,4 @@ def show_health_report(r: hc.Report, key: str) -> None:
 
 def today() -> date:
     """'Today' in the synthetic world (settings: synthetic.as_of_date)."""
-    return date.fromisoformat(str(settings()["synthetic"]["as_of_date"]))
+    return as_of_date(settings())

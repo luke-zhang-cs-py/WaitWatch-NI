@@ -110,7 +110,7 @@ data/                        generated files (gitignored except data/sample/)
 | Clinician review of the health-check conditions table | ❌ TODO, see `docs/health_check.md` |
 | Flagging rules + tests | ✅ done |
 | Synthetic generator + tests | ✅ done |
-| Patient / GP / Equity / Simulation pages | ✅ working prototype |
+| Waiting-list flags / Equity / Simulation pages | ✅ working prototype |
 | Docs: flagging logic, assumptions | ✅ first draft |
 | Sourced figures for placeholders | ❌ TODO, see `docs/assumptions.md` |
 | Polish translation checked by a native speaker | ❌ TODO |

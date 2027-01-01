@@ -48,7 +48,7 @@ checkins:
   interval_weeks: 12         # ASSUMPTION — unsourced. Scheduled check-in every 12 weeks.
 
 synthetic:
-  # Synthetic sample used by the Streamlit pages (Patient, GP, Equity).
+  # Synthetic sample used by the Streamlit pages (Waiting-list flags, Equity dashboard).
   seed: 2026
   n_patients: 600
   as_of_date: "2026-11-30"   # "today" in the synthetic world

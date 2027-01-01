@@ -1,12 +1,15 @@
 """Tests for waitwatch/synthetic.py: reproducibility and basic sanity of the made-up data."""
 
+import copy
+from datetime import date, timedelta
+
 import pandas as pd
 import pytest
 
 from waitwatch import flagging as fl
 from waitwatch import questionnaire as q
 from waitwatch.config import load_settings
-from waitwatch.synthetic import CHANNELS, TRUSTS, generate_dataset
+from waitwatch.synthetic import CHANNELS, TRUSTS, generate_dataset, main
 
 N = 120  # small, so tests are fast
 
@@ -73,3 +76,25 @@ def test_review_items_one_per_flagged_patient_with_valid_status(data):
     flagged = set(data["decisions"].loc[data["decisions"]["outcome"] == fl.FLAG, "patient_id"])
     assert set(r["patient_id"]) == flagged and r["patient_id"].is_unique
     assert set(r["status"]) <= set(fl.REVIEW_STATUSES)
+
+
+def test_dates_are_anchored_to_as_of_date_not_the_computer_clock():
+    # "Today" in the synthetic world is synthetic.as_of_date. Nothing may read the machine's
+    # clock or time zone (the service is in the UK; this code also runs elsewhere and in CI).
+    # A date straddling the March BST change checks that whole weeks stay 7-day steps.
+    s = copy.deepcopy(load_settings())
+    s["synthetic"]["as_of_date"] = "2031-04-07"
+    as_of = date(2031, 4, 7)
+    d = generate_dataset(s, seed=123, n=40)
+    p = d["patients"]
+    assert list(p["date_added"]) == [as_of - timedelta(weeks=int(w)) for w in p["weeks_waited"]]
+    c = d["checkins"].merge(p[["patient_id", "date_added"]], on="patient_id")
+    assert c["date"].max() <= as_of
+    assert all((day - added).days == 7 * week for day, added, week in zip(c["date"], c["date_added"], c["week"]))
+
+
+def test_command_line_writes_every_table(tmp_path):
+    main(["--n", "15", "--seed", "5", "--out", str(tmp_path)])
+    for name in ("patients", "baselines", "checkins", "decisions", "reviews"):
+        assert (tmp_path / f"{name}.csv").is_file(), name
+    assert len(pd.read_csv(tmp_path / "patients.csv")) == 15

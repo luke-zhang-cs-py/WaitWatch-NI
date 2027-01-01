@@ -151,7 +151,7 @@ footer:not(.gov-footer), [data-testid="stStatusWidget"] {
 [data-testid="stHeader"] [data-testid="stTopNavLink"]:focus-visible, [data-testid="stHeader"] [data-testid="stTopNavSection"]:focus-visible {
   outline: 3px solid transparent !important; background: #ffdd00 !important; box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c !important;
 }
-/* The list that opens from "For GPs" */
+/* The list that opens from the top navigation (a page section or the overflow menu) */
 [data-testid="stTopNavPopover"] { border-radius: 0 !important; border: 1px solid #cecece !important; box-shadow: none !important; padding: 5px 0 !important; }
 [data-testid="stTopNavDropdownLink"] { min-height: 44px; padding: 10px 15px !important; border-radius: 0 !important; display: flex; align-items: center; }
 [data-testid="stTopNavDropdownLink"] [data-testid="stIconEmoji"] { display: none !important; }
