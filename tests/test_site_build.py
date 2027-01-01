@@ -2,6 +2,8 @@
 
 import importlib.util
 import json
+import re
+import tomllib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -30,3 +32,12 @@ def test_build_writes_every_file_the_app_needs(tmp_path):
         html = (out / page).read_text(encoding="utf-8")
         assert 'const BASE = "/WaitWatch-NI/"' in html
         assert "__BASE_PATH__" not in html
+
+
+def test_live_demo_uses_the_same_theme_as_the_local_app():
+    # stlite doesn't read .streamlit/config.toml, so site/index.html repeats the theme.
+    # The two copies must agree, or the live demo and `streamlit run` look different.
+    local = tomllib.loads((REPO_ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))["theme"]
+    html = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    live = {key: json.loads(value) for key, value in re.findall(r'"theme\.(\w+)":\s*([^,\n]+),', html)}
+    assert live == local
