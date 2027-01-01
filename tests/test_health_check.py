@@ -114,6 +114,8 @@ def test_risk_factors_count():
         ({"age": None}, "age"),
         ({"symptoms": [], "other_symptoms": ""}, "symptom"),
         ({"weight_kg": 1000.0}, "weight"),
+        ({"height_cm": 20.0}, "height"),
+        ({"pain": 11}, "pain"),
         ({"duration": "forever"}, "how long"),
     ],
 )
@@ -121,6 +123,24 @@ def test_validate_catches_missing_or_odd_answers(change, problem):
     problems = hc.validate(replace(BASE, **change))
     assert any(problem in p.lower() for p in problems), problems
     assert hc.validate(BASE) == []
+
+
+def test_underweight_bmi_counts_as_a_risk_factor():
+    r = hc.score(replace(BASE, weight_kg=45, height_cm=170), S)
+    assert r.bmi == 15.6
+    assert r.parts["risk"] == HS["risk_points"]["bmi_under_18_5"]
+    assert r.risk_factors == ["BMI 15.6 (under 18.5)"]
+
+
+def test_report_without_bmi_or_a_matching_condition():
+    # Night sweats is in no condition's symptom list, and the weight is left blank.
+    a = replace(BASE, weight_kg=None, symptoms=["night_sweats"], other_conditions="Gout")
+    r = hc.score(a, S)
+    assert r.bmi is None and r.conditions == []
+    text = hc.report_text(r)
+    assert "BMI: n/a" in text
+    assert "Prior conditions: Gout" in text
+    assert "No condition in the table matched well enough. Assess clinically." in text
 
 
 def test_report_text_has_the_essentials():
