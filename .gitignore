@@ -8,6 +8,12 @@ venv/
 env/
 .mypy_cache/
 .ruff_cache/
+# Coverage output (coverage run / pytest --cov)
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+coverage.json
 
 # Secrets
 .env
