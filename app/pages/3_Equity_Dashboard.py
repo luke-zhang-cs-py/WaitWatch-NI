@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from waitwatch import flagging as fl
+from waitwatch.synthetic import CHANNELS, QUINTILES
 
 common.page_header(
     "Equity dashboard",
@@ -35,7 +36,7 @@ rv = reviews[reviews["patient_id"].isin(ids)].assign(quintile=lambda d: d["patie
 
 # --- the table -------------------------------------------------------------
 rows = []
-for qn in range(1, 6):
+for qn in QUINTILES:
     pts = sel[sel["deprivation_quintile"] == qn]
     c = ck[ck["quintile"] == qn]
     r = rv[rv["quintile"] == qn]
@@ -76,7 +77,7 @@ st.warning(
     icon="🔎",
 )
 
-quintile_axis = dict(title="Deprivation quintile (1 = most deprived)", tickmode="array", tickvals=[1, 2, 3, 4, 5])
+quintile_axis = dict(title="Deprivation quintile (1 = most deprived)", tickmode="array", tickvals=list(QUINTILES))
 
 c1, c2 = st.columns(2)
 with c1:
@@ -107,7 +108,7 @@ with c4:
     mix["share"] = 100 * mix["n"] / mix.groupby("deprivation_quintile")["n"].transform("sum")
     fig = px.bar(
         mix, x="deprivation_quintile", y="share", color="channel",
-        category_orders={"channel": ["web", "sms", "phone", "pharmacy"]},
+        category_orders={"channel": list(CHANNELS)},
         color_discrete_sequence=["#1d70b8", "#5694ca", "#f47738", "#a8a8a8"],
         labels={"share": "Share of patients (%)", "deprivation_quintile": "", "channel": "Channel"},
     )

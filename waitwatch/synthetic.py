@@ -68,7 +68,7 @@ def draw_channels(rng: np.random.Generator, quintiles: np.ndarray, channel_mix: 
 def draw_baseline_true_scores(rng: np.random.Generator, n: int, s: dict) -> np.ndarray:
     """Draw each patient's true baseline score, clipped to the 0–48 scale."""
     b = s["baseline_score"]
-    return np.clip(rng.normal(b["mean"], b["sd"], n), q.ITEM_MIN * len(q.ITEMS), q.MAX_SCORE)
+    return np.clip(rng.normal(b["mean"], b["sd"], n), q.MIN_SCORE, q.MAX_SCORE)
 
 
 def simulate_true_scores(
@@ -98,7 +98,7 @@ def simulate_true_scores(
         deteriorating |= starts
         wobble = rng.normal(0.0, s["background_drift_sd"], n)
         step = np.where(deteriorating, -decline, wobble)
-        scores[:, t] = np.clip(scores[:, t - 1] + step, 0, q.MAX_SCORE)
+        scores[:, t] = np.clip(scores[:, t - 1] + step, q.MIN_SCORE, q.MAX_SCORE)
     return scores, onset
 
 

@@ -33,7 +33,8 @@ m = st.columns(4)
 m[0].metric("To review", len(not_reviewed))
 m[1].metric("Red flags to review", sum(1 for x in not_reviewed if x["report"].red_flags))
 m[2].metric("Severe (75+) to review", sum(1 for x in not_reviewed if x["report"].band == "severe"))
-m[3].metric("Received, last 14 days", len(reports))
+days_back = common.settings()["health_check"]["synthetic"]["days_back"]
+m[3].metric(f"Received, last {days_back} days", len(reports))
 
 # --- filters --------------------------------------------------------------
 f = st.columns([2, 1, 1])

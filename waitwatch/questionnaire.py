@@ -81,6 +81,7 @@ RESPONSE_OPTIONS: tuple[tuple[int, dict[str, str]], ...] = (
 
 ITEM_MIN = 0
 ITEM_MAX = 4
+MIN_SCORE = ITEM_MIN * len(ITEMS)  # 0
 MAX_SCORE = ITEM_MAX * len(ITEMS)  # 48
 
 
